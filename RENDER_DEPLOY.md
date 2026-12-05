@@ -20,9 +20,9 @@
 - Plan: Free
 
 ## 4. Variables d'environnement
-SPRING_DATASOURCE_URL = jdbc:postgresql://HOST:5432/DBNAME
-SPRING_DATASOURCE_USERNAME = (user Render)
-SPRING_DATASOURCE_PASSWORD = (password Render)
+SPRING_DATASOURCE_URL = jdbc:postgresql://dpg-dc9uoat9el5s73flu6ag-a:5432/facturation-db
+SPRING_DATASOURCE_USERNAME = facturation_pme_user
+SPRING_DATASOURCE_PASSWORD = g4FRAsC4vh6PRH00ge5TTV9vHkMftNAV
 
 ## 5. Deploy
 Create Web Service → attendre l'URL https://xxx.onrender.com
