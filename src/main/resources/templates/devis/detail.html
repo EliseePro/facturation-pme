@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Détail devis</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>body{background:#f8f9fa}.sidebar{min-height:100vh;background:#1e3a5f}.sidebar a{color:#cfd8e3;text-decoration:none;display:block;padding:.6rem 1rem}.sidebar a:hover,.sidebar a.active{background:#2c5282;color:#fff}</style>
+</head>
+<body>
+<div class="container-fluid"><div class="row">
+<nav class="col-md-2 sidebar p-0">
+<div class="p-3 text-white"><h5>Facturation PME</h5></div><hr class="text-secondary">
+<a th:href="@{/dashboard}"><i class="bi bi-speedometer2"></i> Tableau de bord</a>
+<a th:href="@{/clients}"><i class="bi bi-people"></i> Clients</a>
+<a th:href="@{/prestations}"><i class="bi bi-list-check"></i> Prestations</a>
+<a th:href="@{/devis}" class="active"><i class="bi bi-file-earmark-text"></i> Devis</a>
+<a th:href="@{/factures}"><i class="bi bi-receipt"></i> Factures</a>
+<a th:href="@{/factures/impayees}"><i class="bi bi-exclamation-triangle"></i> Impayés</a>
+<hr class="text-secondary"><div class="p-3 text-white small"><span sec:authentication="name"></span>
+<form th:action="@{/logout}" method="post"><button class="btn btn-sm btn-outline-light mt-2">Déconnexion</button></form></div>
+</nav>
+<main class="col-md-10 px-4 py-3">
+<div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+<div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+<div class="d-flex justify-content-between mb-3">
+<h2>Devis <span th:text="${devis.numero}"></span></h2>
+<div>
+<a th:if="${devis.statut.name() == 'BROUILLON'}" th:href="@{/devis/{id}/modifier(id=${devis.id})}" class="btn btn-outline-primary">Modifier</a>
+<a th:href="@{/factures/depuis-devis/{id}(id=${devis.id})}" class="btn btn-success" onclick="return confirm('Transformer ce devis en facture ?');">Transformer en facture</a>
+</div>
+</div>
+<div class="card p-3 mb-3">
+<p><strong>Client :</strong> <span th:text="${devis.client.nom}"></span></p>
+<p><strong>Date :</strong> <span th:text="${devis.dateDevis}"></span> | <strong>Validité :</strong> <span th:text="${devis.dateValidite}"></span></p>
+<p><strong>Statut :</strong> <span class="badge bg-secondary" th:text="${devis.statut}"></span></p>
+</div>
+<div class="card">
+<table class="table mb-0">
+<thead><tr><th>Désignation</th><th>Qté</th><th>P.U.</th><th>TVA</th><th>HT</th></tr></thead>
+<tbody>
+<tr th:each="l : ${devis.lignes}">
+<td th:text="${l.designation}"></td>
+<td th:text="${l.quantite}"></td>
+<td th:text="${l.prixUnitaire}"></td>
+<td th:text="${l.tauxTva} + '%'"></td>
+<td th:text="${l.montantHT}"></td>
+</tr>
+</tbody>
+<tfoot>
+<tr><td colspan="4" class="text-end">Total HT</td><td th:text="${devis.totalHT}"></td></tr>
+<tr><td colspan="4" class="text-end">TVA</td><td th:text="${devis.totalTVA}"></td></tr>
+<tr class="fw-bold"><td colspan="4" class="text-end">Total TTC</td><td th:text="${devis.totalTTC} + ' FCFA'"></td></tr>
+</tfoot>
+</table>
+</div>
+<div class="mt-3" th:if="${devis.statut.name() == 'BROUILLON'}">
+<form th:action="@{/devis/{id}/statut(id=${devis.id})}" method="post" class="d-inline">
+<input type="hidden" name="statut" value="ENVOYE">
+<button class="btn btn-outline-info">Marquer envoyé</button>
+</form>
+<form th:action="@{/devis/{id}/statut(id=${devis.id})}" method="post" class="d-inline">
+<input type="hidden" name="statut" value="ACCEPTE">
+<button class="btn btn-success">Accepter</button>
+</form>
+<form th:action="@{/devis/{id}/statut(id=${devis.id})}" method="post" class="d-inline">
+<input type="hidden" name="statut" value="REFUSE">
+<button class="btn btn-outline-danger">Refuser</button>
+</form>
+</div>
+<a th:href="@{/devis}" class="btn btn-secondary mt-3">Retour liste</a>
+</main></div></div>
+</body></html>

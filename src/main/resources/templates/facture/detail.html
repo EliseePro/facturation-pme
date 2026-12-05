@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Détail facture</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        body{background:#f8f9fa}
+        .sidebar{min-height:100vh;background:#1e3a5f}
+        .sidebar a{color:#cfd8e3;text-decoration:none;display:block;padding:.6rem 1rem}
+        .sidebar a:hover,.sidebar a.active{background:#2c5282;color:#fff}
+    </style>
+</head>
+<body>
+<div class="container-fluid"><div class="row">
+<nav class="col-md-2 sidebar p-0">
+<div class="p-3 text-white"><h5>Facturation PME</h5></div><hr class="text-secondary">
+<a th:href="@{/dashboard}">Tableau de bord</a>
+<a th:href="@{/clients}">Clients</a>
+<a th:href="@{/prestations}">Prestations</a>
+<a th:href="@{/devis}">Devis</a>
+<a th:href="@{/factures}" class="active">Factures</a>
+<a th:href="@{/factures/impayees}">Impayés</a>
+<hr class="text-secondary">
+<div class="p-3">
+<form th:action="@{/logout}" method="post"><button class="btn btn-sm btn-outline-light">Déconnexion</button></form>
+</div>
+</nav>
+<main class="col-md-10 px-4 py-3">
+<div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+<div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+<div class="d-flex justify-content-between mb-3">
+    <h2>Facture <span th:text="${facture.numero}">-</span></h2>
+    <div>
+        <form th:if="${facture.statut != null and facture.statut.name() == 'BROUILLON'}"
+              th:action="@{/factures/{id}/emettre(id=${facture.id})}" method="post" class="d-inline">
+            <button type="submit" class="btn btn-success"
+                    onclick="return confirm('Émettre cette facture ?');">Émettre</button>
+        </form>
+        <a th:href="@{/factures}" class="btn btn-secondary">Retour</a>
+    </div>
+</div>
+
+<div class="card p-3 mb-3">
+    <p><strong>Client :</strong>
+        <span th:text="${facture.client != null ? facture.client.nom : '-'}">-</span></p>
+    <p><strong>Date :</strong> <span th:text="${facture.dateFacture}">-</span>
+       | <strong>Échéance :</strong> <span th:text="${facture.dateEcheance}">-</span></p>
+    <p><strong>Statut :</strong> <span class="badge bg-secondary" th:text="${facture.statut}">-</span></p>
+    <p th:if="${facture.devisOrigine != null}">
+        <strong>Devis d'origine :</strong> <span th:text="${facture.devisOrigine.numero}">-</span>
+    </p>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header">Lignes</div>
+    <table class="table mb-0">
+        <thead><tr><th>Désignation</th><th>Qté</th><th>P.U.</th><th>TVA %</th></tr></thead>
+        <tbody>
+        <tr th:each="l : ${facture.lignes}">
+            <td th:text="${l.designation}">-</td>
+            <td th:text="${l.quantite}">-</td>
+            <td th:text="${l.prixUnitaire}">-</td>
+            <td th:text="${l.tauxTva}">-</td>
+        </tr>
+        <tr th:if="${facture.lignes == null or facture.lignes.isEmpty()}">
+            <td colspan="4" class="text-muted text-center">Aucune ligne</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="card mb-3 p-3">
+    <p><strong>Total HT :</strong> <span th:text="${facture.totalHT}">0</span> FCFA</p>
+    <p><strong>Total TVA :</strong> <span th:text="${facture.totalTVA}">0</span> FCFA</p>
+    <p><strong>Total TTC :</strong> <span th:text="${facture.totalTTC}">0</span> FCFA</p>
+    <p><strong>Payé :</strong> <span th:text="${facture.montantPaye}">0</span> FCFA</p>
+    <p class="text-danger"><strong>Reste :</strong> <span th:text="${facture.resteAPayer}">0</span> FCFA</p>
+</div>
+
+<div class="card mb-3" th:if="${facture.statut != null and facture.statut.name() != 'BROUILLON' and facture.statut.name() != 'PAYEE'}">
+    <div class="card-header">Enregistrer un paiement</div>
+    <div class="card-body">
+        <form th:action="@{/factures/{id}/paiement(id=${facture.id})}" th:object="${paiement}" method="post">
+            <div class="row g-2">
+                <div class="col-md-3">
+                    <label class="form-label">Montant</label>
+                    <input type="number" step="0.01" th:field="*{montant}" class="form-control" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Date</label>
+                    <input type="date" th:field="*{datePaiement}" class="form-control">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Mode</label>
+                    <select th:field="*{modePaiement}" class="form-select">
+                        <option value="Espèces">Espèces</option>
+                        <option value="Virement">Virement</option>
+                        <option value="Mobile Money">Mobile Money</option>
+                        <option value="Chèque">Chèque</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Référence</label>
+                    <input type="text" th:field="*{reference}" class="form-control">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary mt-3">Enregistrer</button>
+        </form>
+    </div>
+</div>
+
+<div class="card" th:if="${facture.paiements != null and !facture.paiements.isEmpty()}">
+    <div class="card-header">Paiements</div>
+    <table class="table mb-0">
+        <thead><tr><th>Date</th><th>Montant</th><th>Mode</th><th>Réf.</th></tr></thead>
+        <tbody>
+        <tr th:each="p : ${facture.paiements}">
+            <td th:text="${p.datePaiement}">-</td>
+            <td th:text="${p.montant}">-</td>
+            <td th:text="${p.modePaiement}">-</td>
+            <td th:text="${p.reference}">-</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</main>
+</div></div>
+</body>
+</html>
