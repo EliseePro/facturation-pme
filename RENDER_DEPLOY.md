@@ -2,22 +2,20 @@
 
 ## 1. Préparer GitHub
 - Crée un repo public `facturation-pme`
-- Pousse tout le projet (pom.xml + src/)
+- Pousse tout le projet (Dockerfile + pom.xml + src/)
 
 ## 2. Base PostgreSQL sur Render
 - New + → PostgreSQL
 - Name: facturation-db
 - Plan: Free
 - Create Database
-- Note Internal Database URL
+- Note les infos de connexion (Host, Database, Username, Password)
 
 ## 3. Web Service
 - New + → Web Service → Connect GitHub repo
-- Runtime: Java
-- Build Command: ./mvnw clean package -DskipTests
-  (ou: mvn clean package -DskipTests si pas de wrapper)
-- Start Command: java -jar target/facturation-pme-1.0.0.jar
+- **Runtime: Docker**
 - Plan: Free
+- (Laisse Build Command et Start Command vides)
 
 ## 4. Variables d'environnement
 SPRING_DATASOURCE_URL = jdbc:postgresql://dpg-dc9uoat9el5s73flu6ag-a:5432/facturation-db
